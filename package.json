@@ -1,0 +1,22 @@
+{
+  "name": "shunfenger",
+  "version": "1.5.2",
+  "description": "顺风耳 · 飞书智能消息调度助手（云端值守 + 红绿灯语音，Windows/macOS）",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "cloud": "node src/main.mjs --source cloud",
+    "all": "node src/main.mjs --source all",
+    "mock": "node src/main.mjs --source mock --speed 1",
+    "mock:fast": "node src/main.mjs --source mock --no-tts --no-mascot --speed 8",
+    "start": "node src/main.mjs --source cloud",
+    "panel-only": "node src/main.mjs --source cloud --no-tray"
+  },
+  "dependencies": {
+    "electron": "^32.3.3",
+    "msedge-tts": "^2.1.1"
+  }
+}

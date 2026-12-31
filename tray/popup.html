@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>顺风耳</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+  html,body{background:transparent;overflow:hidden}
+  body{margin:6px;border-radius:12px;background:#f5f6f8;border:1px solid rgba(0,0,0,.08);color:#1f2329;height:calc(100vh - 12px);display:flex;flex-direction:column;box-shadow:0 10px 36px rgba(0,0,0,.28)}
+  header{padding:12px 14px 8px}
+  .h-row{display:flex;align-items:center;justify-content:space-between}
+  .h-title{font-size:14px;font-weight:700}
+  .h-status{font-size:11px;color:#8f959e}
+  .h-status.playing{color:#e5484d;font-weight:600}
+  .h-status.paused{color:#f5a623;font-weight:600}
+  .h-tools{display:flex;gap:6px}
+  .h-btn{border:1px solid #d8dbe1;background:#fff;border-radius:7px;font-size:12px;padding:3px 9px;cursor:pointer;color:#3a3f47;font-weight:600}
+  .h-btn:hover{background:#eef0f3}
+  .h-btn.paused{background:#fff6e6;border-color:#f5a623;color:#c77c0c}
+  .h-sub{font-size:11px;color:#8f959e;margin-top:3px}
+  .wrap{flex:1;overflow-y:auto;padding:0 8px 6px}
+  .wrap::-webkit-scrollbar{width:0}
+  .sec{display:flex;align-items:center;gap:8px;padding:9px 10px 5px}
+  .sec .dot{width:7px;height:7px;border-radius:50%;flex:none}
+  .sec .s-name{font-size:12px;font-weight:700;color:#646a73}
+  .sec .s-cnt{font-size:11px;color:#a2a8b2;font-weight:500}
+  .sec .s-actions{margin-left:auto;display:flex;gap:6px}
+  .s-btn{border:0;border-radius:7px;padding:4px 10px;font-size:11.5px;font-weight:600;cursor:pointer;background:#2f6fed;color:#fff}
+  .s-btn:disabled{opacity:.35;cursor:default}
+  .s-btn.ack{background:#e5484d}
+  .s-btn.clear{background:#e9ebf0;color:#646a73}
+  .s-btn.clear:hover{background:#dfe2e8}
+  .row{display:flex;align-items:center;gap:10px;padding:6px 10px}
+  .r-icon{width:26px;height:26px;border-radius:8px;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700}
+  .r-main{flex:1;min-width:0}
+  .r-name{font-size:13.5px;font-weight:600;color:#1f2329;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .r-prev{font-size:11.5px;color:#8f959e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+  footer{padding:8px 14px;border-top:1px solid rgba(0,0,0,.06);display:flex;justify-content:space-between;font-size:12px;color:#646a73}
+  footer span{cursor:pointer} footer span:hover{color:#1f2329}
+  .empty{padding:36px 0;text-align:center;color:#a2a8b2;font-size:12.5px}
+</style></head><body>
+<header>
+  <div class="h-row">
+    <div class="h-title">顺风耳 · 智能未读</div>
+    <div class="h-tools">
+      <button class="h-btn" id="btnPause" title="暂停/继续语音播报">⏸ 暂停</button>
+    </div>
+  </div>
+  <div class="h-row" style="margin-top:5px"><div class="h-sub">红黄直接念，绿灯熄灯点分区按钮才播</div><div class="h-status" id="status">值守中</div></div>
+</header>
+<div class="wrap" id="app"></div>
+<footer><span id="openBrowser">打开完整面板</span><span id="quit">退出</span></footer>
+<script>
+const SECTIONS=[
+ {k:'RED',cn:'红灯',color:'#e5484d',btn:'▶ 播报'},
+ {k:'YELLOW',cn:'黄灯',color:'#f5a623',btn:'▶ 播放全部'},
+ {k:'GREEN',cn:'绿灯',color:'#3aa675',btn:'▶ 走马灯'},
+ {k:'OFF',cn:'熄灯',color:'#8a929e',btn:'▶ 听听'}];
+const app=document.getElementById('app');
+function esc(s){const d=document.createElement('div');d.textContent=s??'';return d.innerHTML;}
+let busy=false,paused=false;
+async function act(body){
+  try{await fetch('/api/action',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});}catch(e){}
+  poll();
+}
+document.getElementById('openBrowser').onclick=()=>act({action:'open-panel'});
+document.getElementById('quit').onclick=async()=>{try{await fetch('/api/shutdown',{method:'POST'});}catch(e){}};
+document.getElementById('btnPause').onclick=()=>act({action:'toggle-pause'});
+async function poll(){
+  let s;
+  try{s=await(await fetch('/api/state')).json();}catch(e){document.getElementById('status').textContent='连接中断';document.getElementById('status').className='h-status';return;}
+  busy=!!s.speaking; paused=!!s.paused;
+  const st=document.getElementById('status');
+  st.textContent=paused?'语音已暂停':(busy?'播放中…':'值守中');
+  st.className='h-status'+(paused?' paused':(busy?' playing':''));
+  const bp=document.getElementById('btnPause');
+  bp.textContent=paused?'▶ 继续':'⏸ 暂停';
+  bp.className='h-btn'+(paused?' paused':'');
+  const chats=s.chats||[];
+  if(!chats.length){app.innerHTML='<div class="empty">没有未读消息，都处理完了</div>';return;}
+  const lockPlay=busy||paused;
+  let html='';
+  for(const sec of SECTIONS){
+    const list=chats.filter(c=>c.level===sec.k);
+    if(!list.length) continue;
+    const total=list.reduce((a,c)=>a+c.total,0);
+    html+='<div class="sec"><span class="dot" style="background:'+sec.color+'"></span>'
+      +'<span class="s-name">'+sec.cn+'</span><span class="s-cnt">'+total+' 条 · '+list.length+' 个会话</span>'
+      +'<span class="s-actions">';
+    if(sec.k==='RED') html+='<button class="s-btn ack" data-act="ack">✓ 全部确认</button>';
+    else html+='<button class="s-btn clear" data-act="clear" data-l="'+sec.k+'" title="只清除'+sec.cn+'未读">🧹 清除</button>';
+    html+='<button class="s-btn" data-act="play" data-l="'+sec.k+'" '+(lockPlay?'disabled':'')+'>'+sec.btn+'</button></span></div>';
+    for(const c of list){
+      const iconTxt=c.total>99?'99+':c.total;
+      const sub=[c.senders,c.preview].filter(Boolean).join('：');
+      html+='<div class="row"><div class="r-icon" style="background:'+sec.color+'">'+esc(iconTxt)+'</div>'
+        +'<div class="r-main"><div class="r-name">'+esc(c.chat)+'</div>'
+        +'<div class="r-prev">'+esc(sub)+'</div></div></div>';
+    }
+  }
+  app.innerHTML=html;
+  app.querySelectorAll('.s-btn').forEach(b=>b.onclick=e=>{
+    e.stopPropagation();
+    if(b.disabled) return;
+    if(b.dataset.act==='ack') act({action:'ack',level:'RED'});
+    else if(b.dataset.act==='clear') act({action:'clear-level',level:b.dataset.l});
+    else act({action:'play',level:b.dataset.l});
+  });
+}
+poll();setInterval(poll,2000);
+</script></body></html>

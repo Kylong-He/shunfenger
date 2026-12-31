@@ -1,0 +1,202 @@
+{
+  "me": {
+    "openIds": [
+      "ou_f465df7308b3a85b64f9732241760065"
+    ],
+    "names": [
+      "何开浪"
+    ]
+  },
+  "keywords": {
+    "red": [
+      "线上故障",
+      "生产事故",
+      "宕机",
+      "瘫痪",
+      "立即",
+      "立刻",
+      "马上处理",
+      "紧急",
+      "批量掉线",
+      "车辆离线",
+      "安全事件",
+      "数据泄露",
+      "客户投诉升级"
+    ],
+    "yellow": [
+      "今天",
+      "今晚",
+      "下班前",
+      "发布",
+      "上线",
+      "投产",
+      "评审",
+      "联调",
+      "客户",
+      "甲方",
+      "截止",
+      "版本",
+      "需求确认",
+      "会议",
+      "帮忙看下",
+      "排查",
+      "验证一下"
+    ],
+    "noise": [
+      "收到",
+      "好的",
+      "哈哈哈",
+      "[表情]",
+      "生日快乐",
+      "红包",
+      "拼单",
+      "下午茶",
+      "外卖",
+      "抽奖",
+      "求赞",
+      "投票一下",
+      "已阅",
+      "+1",
+      "666"
+    ]
+  },
+  "sender": {
+    "vipOpenIds": [],
+    "vipNames": [],
+    "vipBonus": 15,
+    "botPenalty": -12,
+    "userBonus": 10,
+    "p2pBonus": 18,
+    "mentionMeBonus": 26
+  },
+  "thresholds": {
+    "RED": 102,
+    "YELLOW": 42,
+    "GREEN": 8
+  },
+  "chats": {
+    "oc_alert_group": {
+      "name": "前装平台-告警值班群",
+      "floor": "YELLOW",
+      "weight": 12
+    },
+    "oc_customer_a": {
+      "name": "客户A远程监控对接群",
+      "floor": "YELLOW",
+      "weight": 10
+    },
+    "oc_project": {
+      "name": "解决方案中心-项目群",
+      "weight": 0
+    },
+    "oc_agent_push": {
+      "name": "智能体推送汇总群",
+      "muteBots": true,
+      "cap": "OFF"
+    },
+    "oc_relax": {
+      "name": "研发摸鱼群",
+      "cap": "OFF"
+    }
+  },
+  "groups": [
+    {
+      "match": "告警",
+      "floor": "YELLOW"
+    },
+    {
+      "match": "客户",
+      "floor": "YELLOW"
+    },
+    {
+      "match": "摸鱼",
+      "cap": "OFF"
+    }
+  ],
+  "tts": {
+    "engine": "edge",
+    "edgeVoice": "zh-CN-XiaoxiaoNeural",
+    "voice": "",
+    "fallback": "auto",
+    "rate": 2,
+    "volume": 100,
+    "maxChars": 300,
+    "templates": {
+      "RED": "紧急消息插入。{senderName}{where}说，{content}",
+      "YELLOW": "黄灯消息，需要沟通。{senderName}{where}说，{content}",
+      "GREEN": "{senderName}{where}说，{content}",
+      "digestHead": "走马灯播报，本轮 {n} 条。",
+      "digestItem": "第 {idx} 条，{senderName}在{where}说，{content}。",
+      "digestTail": "本轮播报完毕。"
+    }
+  },
+  "digest": {
+    "intervalMs": 10000,
+    "maxItems": 5,
+    "contentMaxChars": 45,
+    "auto": false
+  },
+  "mascot": {
+    "enabled": false,
+    "avatar": {
+      "path": "",
+      "size": 120
+    },
+    "pod": true,
+    "showMarquee": true,
+    "position": {
+      "x": -1,
+      "y": -1
+    },
+    "marqueeMs": 9000,
+    "yellowTtlMs": 1800000,
+    "cardTimeoutMs": 0
+  },
+  "poll": {
+    "intervalMs": 45000,
+    "maxChats": 12
+  },
+  "notify": {
+    "enabled": false
+  },
+  "enrich": true,
+  "ledger": {
+    "baseToken": "JF9xbQ6SaaxeJYsoiAkcNQpan3g",
+    "tableId": "tbl3PqLTV1pE7fdQ",
+    "as": "user",
+    "localPath": "data/ledger.ndjson",
+    "flushEvery": 10,
+    "flushMs": 20000
+  },
+  "llm": {
+    "enabled": false,
+    "baseUrl": "",
+    "apiKey": "",
+    "model": "",
+    "timeoutMs": 6000
+  },
+  "cloud": {
+    "enabled": true,
+    "intervalMs": 8000,
+    "as": "user",
+    "statePath": "data/cloud-seen.json"
+  },
+  "panel": {
+    "enabled": true,
+    "host": "127.0.0.1",
+    "port": 7788,
+    "openBrowser": true
+  },
+  "tray": {
+    "enabled": true,
+    "note": "菜单栏图标主交互；false 或启动加 --no-tray 时退化为浏览器面板"
+  },
+  "backlog": {
+    "enabled": true,
+    "windowHours": 24,
+    "perChat": 20,
+    "maxChats": 50,
+    "includeP2p": true,
+    "note": "启动时以本人身份扫描最近N小时消息预填菜单栏；--no-backlog 关闭"
+  }
+}

@@ -1,0 +1,24 @@
+# 依赖与构建产物
+node_modules/
+dist/
+out/
+
+# 运行时数据（台账、云端已读状态等）
+data/
+*.ndjson
+!mock/demo.ndjson
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 日志与临时文件
+*.log
+npm-debug.log*
+tmp/
+.cache/
+
+# 本地覆盖配置（如需脱敏共享，可提交 config.example.json）
+config.local.json
+.env
+.env.*
